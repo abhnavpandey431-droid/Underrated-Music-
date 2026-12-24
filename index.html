@@ -1918,14 +1918,14 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyC7O5YVhQ7wU2hP3kL9mN4bV6cX8zA1sD0",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "123456789012",
-  appId: "1:123456789012:web:abcdef1234567890"
+  apiKey: "AIzaSyBKNDHv2QIcxdt60hN6WSXXaHl3N70UhuU",
+  authDomain: "underrated-music.firebaseapp.com",
+  projectId: "underrated-music",
+  storageBucket: "underrated-music.firebasestorage.app",
+  messagingSenderId: "314584960691",
+  appId: "1:314584960691:web:b95999cad71b52d5202ac6",
+  measurementId: "G-15JF8HD13X"
 };
-// Upar apna asli wala config daal dena jo pehle use kiya tha
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
@@ -1964,6 +1964,6 @@ async function syncProfile() {
 
 syncProfile();
 setInterval(syncProfile, 5000);
-         </script>
+    </script>
 </body>
 </html>
