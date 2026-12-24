@@ -1913,5 +1913,54 @@ wd=setTimeout(function(){ if(!started&&!o.classList.contains('tap')) finish(); }
 load();
 })();
 </script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBKNDHv2QIcxdt60hN6WSXXaHl3N70UhuU",
+    authDomain: "underrated-music.firebaseapp.com",
+    projectId: "underrated-music",
+    storageBucket: "underrated-music.firebasestorage.app",
+    messagingSenderId: "314584960691",
+    appId: "1:314584960691:web:f33225640ceb34e6202ac6",
+    measurementId: "G-1ZN07J796T"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  async function checkAndSendProfile(){
+    try{
+      const raw = localStorage.getItem('umconst_state_v1');
+      if(!raw) return;
+      const state = JSON.parse(raw);
+      const p = state.profile;
+      if(!p) return;
+
+      const name = p.name || p.fullName || p.penName || p.displayName || '';
+      if(!name) return;
+
+      const fingerprint = JSON.stringify(p);
+      if(localStorage.getItem('um_firebase_sent') === fingerprint) return;
+
+      await addDoc(collection(db, "profiles"), {
+        ...p,
+        name: String(name).slice(0, 99),
+        onboardRole: state.onboardRole || p.role || '',
+        myWorksCount: state.myWorksCount || 0,
+        createdAt: serverTimestamp()
+      });
+
+      localStorage.setItem('um_firebase_sent', fingerprint);
+      console.log('Profile Firebase me save ho gaya');
+    }catch(e){
+      console.error('Firebase save failed', e);
+    }
+  }
+
+  setInterval(checkAndSendProfile, 2000);
+  checkAndSendProfile();
+</script>
 </body>
 </html>
