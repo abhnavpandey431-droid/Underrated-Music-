@@ -1914,53 +1914,56 @@ load();
 })();
 </script>
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyBKNDHv2QIcxdt60hN6WSXXaHl3N70UhuU",
-    authDomain: "underrated-music.firebaseapp.com",
-    projectId: "underrated-music",
-    storageBucket: "underrated-music.firebasestorage.app",
-    messagingSenderId: "314584960691",
-    appId: "1:314584960691:web:f33225640ceb34e6202ac6",
-    measurementId: "G-1ZN07J796T"
-  };
+const firebaseConfig = {
+  apiKey: "AIzaSyC7O5YVhQ7wU2hP3kL9mN4bV6cX8zA1sD0",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "123456789012",
+  appId: "1:123456789012:web:abcdef1234567890"
+};
+// Upar apna asli wala config daal dena jo pehle use kiya tha
 
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 
-  async function checkAndSendProfile(){
-    try{
-      const raw = localStorage.getItem('umconst_state_v1');
-      if(!raw) return;
-      const state = JSON.parse(raw);
-      const p = state.profile;
-      if(!p) return;
+async function syncProfile() {
+  try {
+    const raw = localStorage.getItem('um_state_v1');
+    if (!raw) return;
+    const p = JSON.parse(raw).profile;
+    if (!p || !p.name) return;
 
-      const name = p.name || p.fullName || p.penName || p.displayName || '';
-      if(!name) return;
-
-      const fingerprint = JSON.stringify(p);
-      if(localStorage.getItem('um_firebase_sent') === fingerprint) return;
-
-      await addDoc(collection(db, "profiles"), {
-        ...p,
-        name: String(name).slice(0, 99),
-        onboardRole: state.onboardRole || p.role || '',
-        myWorksCount: state.myWorksCount || 0,
-        createdAt: serverTimestamp()
-      });
-
-      localStorage.setItem('um_firebase_sent', fingerprint);
-      console.log('Profile Firebase me save ho gaya');
-    }catch(e){
-      console.error('Firebase save failed', e);
+    let id = localStorage.getItem('um_device_id');
+    if (!id) {
+      id = 'user_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem('um_device_id', id);
     }
-  }
 
-  setInterval(checkAndSendProfile, 2000);
-  checkAndSendProfile();
-</script>
+    await setDoc(doc(db, 'profiles', id), {
+      name: p.name || '',
+      penName: p.penName || '',
+      role: p.role || '',
+      subroleLabel: p.subroleLabel || '',
+      handle: p.handle || '',
+      workNote: p.workNote || '',
+      bio: p.bio || '',
+      worksCount: p.worksCount || 0,
+      hasPhoto: !!p.photo,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    console.log('Firebase me profile gaya:', p.name);
+  } catch (e) {
+    console.error('Firebase error:', e);
+  }
+}
+
+syncProfile();
+setInterval(syncProfile, 5000);
+         </script>
 </body>
 </html>
